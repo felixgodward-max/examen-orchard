@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}fieldset{min-width:0}</style>
+<title>Examen de cocina Orchard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: app shell. Start screen card, then one column of questions with a sticky timer bar */
+:root{
+  --bg:#f6f3ef; --card:#ffffff; --fg:#1d1a17; --muted:#6d655c; --line:#e3ddd5;
+  --accent:#b5491f; --good:#2f7d4a; --bad:#b3261e; --goodbg:#e6f3ea; --badbg:#fbe9e7;
+  --display:"Archivo",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#181513; --card:#221e1b; --fg:#f1ebe4; --muted:#a69c91; --line:#3a332e;
+  --accent:#e07a4c; --good:#6cc48b; --bad:#f08a80; --goodbg:#1f3326; --badbg:#3a2220; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#181513; --card:#221e1b; --fg:#f1ebe4; --muted:#a69c91; --line:#3a332e;
+  --accent:#e07a4c; --good:#6cc48b; --bad:#f08a80; --goodbg:#1f3326; --badbg:#3a2220; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 120px}
+.brand{font-family:var(--display);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem;color:var(--accent)}
+h1{font-family:var(--display);font-weight:800;font-size:2.2rem;line-height:1.05;margin:6px 0 10px;text-wrap:balance}
+.start{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:18px;margin-top:8vh}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rule{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.rule b{display:block;font-family:var(--display);font-size:1.6rem;font-weight:800}
+.rule span{font-size:.8rem;color:var(--muted)}
+.note{color:var(--muted);margin:0;font-size:.92rem}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.field input{font:inherit;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.chances{font-weight:600}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 14px}
+.q h2{font-size:1rem;font-weight:600;margin:0 0 10px;display:flex;gap:10px}
+.q h2 span{color:var(--accent);font-family:var(--display);font-weight:800;min-width:1.6em}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.opt:hover{background:var(--bg)}
+.opt input{margin-top:4px;accent-color:var(--accent)}
+.done .opt{cursor:default}
+.opt.right{background:var(--goodbg);border-color:var(--good)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad)}
+.why{margin:8px 0 0;font-size:.9rem;color:var(--muted)}
+.result{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;display:flex;flex-direction:column;gap:8px}
+.result .big{font-family:var(--display);font-weight:800;font-size:1.8rem}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.bar .in{max-width:640px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.clock{font-family:var(--display);font-weight:800;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.clock small,.count small{display:block;font-family:var(--body);font-weight:400;font-size:.78rem;color:var(--muted)}
+.count{font-weight:600;text-align:center}
+button{font:inherit;font-weight:600;padding:12px 20px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pass{color:var(--good)} .fail{color:var(--bad)}
+.admin{margin-top:40px}
+.admin h3{font-family:var(--display);font-size:1.1rem;margin:0 0 8px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+@media (max-width:420px){.rules{grid-template-columns:1fr 1fr 1fr}.rule b{font-size:1.3rem}}
+</style>
+</head><body>
+
+<div class="wrap">
+  <section id="startView" class="start">
+    <div>
+      <div class="brand">Felix Empanadas · 192 Orchard St</div>
+      <h1>Examen de cocina</h1>
+      <p class="note">Sobre el manual de la cocina. Las preguntas aparecen cuando presionas Empezar.</p>
+    </div>
+    <div class="rules">
+      <div class="rule"><b>15</b><span>minutos</span></div>
+      <div class="rule"><b>2</b><span>oportunidades</span></div>
+      <div class="rule"><b>22/25</b><span>para pasar</span></div>
+    </div>
+    <p class="note">Las preguntas de steak y de cierre no se pueden fallar. Si se acaba el tiempo, se califica solo. Si sales de la página, el intento cuenta igual.</p>
+    <div class="field"><label for="nombre">Tu nombre</label><input id="nombre" autocomplete="name" placeholder="Nombre y apellido"></div>
+    <div class="chances" id="chances">Cargando…</div>
+    <button type="button" id="start" disabled>Empezar examen</button>
+  </section>
+
+  <section id="quizView" hidden>
+    <div id="resultBox" class="result" hidden></div>
+    <form id="quiz"></form>
+  </section>
+
+  <section id="admin" class="admin" hidden>
+    <h3>Resultados (solo tú ves esto)</h3>
+    <div class="tbl"><table><thead><tr><th>Nombre</th><th>Intento</th><th>Puntos</th><th>Resultado</th><th>Fecha</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+</div>
+
+<div class="bar" id="bar" hidden><div class="in">
+  <div class="clock" id="clock">15:00<small>tiempo restante</small></div>
+  <div class="count" id="count">0/25<small>contestadas</small></div>
+  <button type="button" id="grade">Entregar</button>
+</div></div>
+
+<script>
+const Q=[
+ ["Párate en el comedor mirando al fondo. ¿Qué hay al fondo de la pared de la línea?",["El baño","El congelador","La mesa de prep","El horno"],1,"Pared de la línea, al fondo: el congelador."],
+ ["¿Cuántos paneles tiene la campana?",["3","4","5","6"],2,"La campana tiene 5 paneles."],
+ ["¿Qué es lo primero que haces al llegar, antes de tocar nada?",["Prender la freidora","Marcar tu entrada y lavarte las manos","Poner la música","Revisar los tickets"],1,"Marcas tu entrada y te lavas las manos. Siempre primero."],
+ ["Un cliente quiere ordenar. ¿Qué haces?",["Le tomas la orden en la caja","Le dices que ordene en el kiosko; el kiosko muestra todo","Le dices que regrese después","Llamas a Felix"],1,"Tú no eres cajero. Los clientes ordenan en el kiosko."],
+ ["¿Cuál es el orden correcto para abrir?",["Horno, freidora, letrero, Claude, Spotify, Felix TV, temperatura","Temperatura, Felix TV, Spotify, Claude, letrero, freidora, horno","Letrero, temperatura, horno, freidora, Spotify","Freidora, horno, temperatura, letrero"],1,"Temperatura, Felix TV, Spotify, Claude, letrero, freidora, horno."],
+ ["Horno al abrir: ¿abajo y arriba?",["Abajo 470 por 4:55, arriba 310 por 30 min","Abajo 390, arriba 140","Abajo 350 por 10 min, arriba 350","Abajo 310 por 30 min, arriba 470 por 4:55"],0,"Abajo 470 grados, 4 minutos 55. Arriba 310 grados, 30 minutos."],
+ ["¿Qué días se riegan las plantas?",["Todos los días","Lunes y jueves","Solo los viernes","Sábado y domingo"],1,"Lunes y jueves, lo hace quien abre. Mínimo una vez por semana."],
+ ["¿De dónde sale el steak para cocinarlo?",["Directo del congelador","Solo de la bandeja con sal","Del refri uno","De cualquier bandeja"],1,"Si no está en la bandeja con sal, no está listo."],
+ ["¿Cuáles son los cuatro pasos del steak?",["Aceite a 300, voltear cada minuto, sal, servir","Manteca a 390, costra sin moverlo, bajar a 140, bañar con mantequilla","Mantequilla a 140, subir a 390, costra, aceite","Freír en la freidora y luego al horno"],1,"Manteca a 390, costra, bajar a 140, mantequilla."],
+ ["Terminaste un steak. ¿Qué haces con el aceite?",["Lo guardas para el siguiente","Lo usas para las papas","Lo tiras. Después de cada steak, nunca se reusa","Lo dejas en el sartén hasta cerrar"],2,"Se tira después de cada steak. Nunca se vuelve a usar."],
+ ["Ribeye para llevar: ¿cómo va el steak?",["Encima de las papas en la caja","En bandeja pequeña, de lado, para que haga menos vapor","En el contenedor de salsa","En papel aluminio"],1,"Bandeja pequeña, de lado. La salsa en contenedor, el acompañante en caja mediana."],
+ ["Al cerrar la caja de ribeye para llevar:",["Cierras todas las solapas","Solo las solapas principales, las de los lados no","La dejas abierta","Le pones cinta"],1,"Si cierras las de los lados, el vapor se queda atrapado."],
+ ["¿Qué lleva el ribeye baguette?",["Baguette, papas fritas, demi de hongos y steak medium","Baguette, potato sticks, chimi, mayo, tomate, lechuga","Pan de hamburguesa y queso","Tortilla y chimi"],0,"Y si es para llevar, la demi va aparte en un contenedor."],
+ ["Metes empanadas nuevas al refri. ¿Dónde van?",["Al frente","Atrás, y las viejas se empujan al frente","Encima de las viejas","En cualquier nivel"],1,"Nuevas atrás, viejas al frente. Las del frente se usan primero."],
+ ["Al medio hornear empanadas, siempre:",["Pones el timer","Las dejas hasta que doren","Subes el horno a 500","Las volteas"],0,"Siempre el timer. Pasada de medio horneado es empanada arruinada."],
+ ["En la freidora, ¿qué número es cada cosa?",["1 maduros, 2 papas, 3 camote","1 papas, 2 camote, 3 maduros","1 camote, 2 maduros, 3 papas","Todos son el mismo"],1,"Uno papas, dos camote, tres maduros."],
+ ["Si el ticket no dice nada, ¿cuántas salsas van?",["Ninguna","1","2","Las que pida el cliente"],2,"Dos salsas. No regales de más."],
+ ["Papas, camote o maduros: ¿cuánto va?",["Contenedor de un cuarto lleno hasta arriba","Contenedor de un cuarto hasta la línea del medio","Un puño","Contenedor de medio"],1,"Un cuarto, hasta la línea del medio. En cada orden."],
+ ["¿Cuántos maduros lleva el bowl de picadillo?",["Uno","Dos, siempre","Tres","Los que quepan"],1,"Siempre dos."],
+ ["¿Cada cuánto te lavas las manos, como mínimo?",["Cada hora","Cada 30 minutos, y lo apuntas","Solo después del baño","Al empezar y al terminar"],1,"Cada 30 minutos, mínimo, y apuntado."],
+ ["No hay clientes. ¿Qué haces?",["Descansas en el teléfono","Salsas con el libro de recetas, cortas ribeye, limpias la campana","Te vas temprano","Barres la calle"],1,"Salsas, ribeye, campana."],
+ ["Limpieza profunda: ¿qué toca el lunes?",["Horno y mesa de sándwiches","Congelador y fregadero de tres compartimentos","Las freidoras","Refri uno y mesa de prep"],1,"Lunes: congelador y fregadero. Viernes: horno y mesa de sándwiches."],
+ ["¿Qué se limpia todos los días sin falta?",["Las boquillas de las máquinas de soda","Las paredes del baño","El congelador","La campana entera"],0,"Las boquillas de soda, todos los días."],
+ ["En el baño, ¿qué se limpia al último de todo?",["El espejo","El inodoro","El piso","Las manijas"],2,"De arriba hacia abajo: el piso es lo último."],
+ ["Al cerrar, ¿qué se apaga?",["Solo las luces y el letrero","Calefacción, bocina, luces, campana, freidora, horno","Solo la freidora","Nada, la tienda es 24 horas"],1,"Arriba viven 50 personas. Calefacción, bocina, luces, campana, freidora, horno."]
+];
+const MUST=[8,9,24], LIMIT=15*60*1000, MAX=2;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Storage: shared db when available (Felix sees results), else this browser only
+let db=null,uid=null,rec={name:"",attempts:[]};
+const LS="orchard-exam";
+function lsGet(){try{return JSON.parse(localStorage.getItem(LS))||null}catch(e){return null}}
+function lsSet(v){try{localStorage.setItem(LS,JSON.stringify(v))}catch(e){}}
+async function save(){
+  lsSet(rec);
+  if(db&&uid){try{await db.doc("results/"+uid).set(rec)}catch(e){}}
+}
+async function load(){
+  const local=lsGet(); if(local)rec=local;
+  try{
+    const user=await window.claude?.use?.("user");
+    db=await window.claude?.use?.("db");
+    if(user&&db){
+      uid=await user.id();
+      const snap=await db.doc("results/"+uid).get();
+      if(snap.exists){const d=snap.data();if((d.attempts||[]).length>=rec.attempts.length)rec=d}
+      if(await user.isOwner())showAdmin();
+    }
+  }catch(e){}
+  if(rec.name)$("nombre").value=rec.name;
+  render();
+}
+function used(){return rec.attempts.length}
+function render(){
+  const open=rec.attempts.find(a=>!a.finishedAt);
+  if(open&&Date.now()-open.startedAt<LIMIT){runQuiz(open);return}
+  if(open){open.finishedAt=open.startedAt+LIMIT;open.score=0;open.passed=false;open.note="salió de la página";save()}
+  const left=MAX-used(), passed=rec.attempts.some(a=>a.passed);
+  if(passed){$("chances").innerHTML='<span class="pass">Ya pasaste el examen.</span>';$("start").disabled=true;return}
+  if(left<=0){$("chances").innerHTML='<span class="fail">Ya usaste tus 2 oportunidades. Habla con Felix.</span>';$("start").disabled=true;return}
+  $("chances").textContent=left===2?"Tienes 2 oportunidades.":"Te queda 1 oportunidad.";
+  $("start").disabled=false;
+}
+
+// Quiz
+const form=$("quiz");
+form.innerHTML=Q.map((q,i)=>`<fieldset class="q" id="q${i}"><h2><span>${i+1}</span>${q[0]}</h2>`+
+  q[1].map((o,j)=>`<label class="opt" id="o${i}_${j}"><input type="radio" name="q${i}" id="r${i}_${j}" value="${j}"><span>${o}</span></label>`).join('')+
+  `<p class="why" id="w${i}" hidden></p></fieldset>`).join('');
+function answered(){return Q.filter((q,i)=>form.querySelector(`input[name=q${i}]:checked`)).length}
+form.addEventListener('change',()=>{$("count").innerHTML=`${answered()}/25<small>contestadas</small>`});
+let cur=null,tick=null;
+
+$("start").onclick=async()=>{
+  const nm=$("nombre").value.trim();
+  if(!nm){$("nombre").focus();$("nombre").placeholder="Escribe tu nombre primero";return}
+  if(used()>=MAX)return;
+  rec.name=nm;
+  cur={n:used()+1,startedAt:Date.now()};
+  rec.attempts.push(cur);await save();
+  runQuiz(cur);
+};
+function runQuiz(a){
+  cur=a;
+  $("startView").hidden=true;$("quizView").hidden=false;$("bar").hidden=false;$("resultBox").hidden=true;
+  form.reset();form.classList.remove('done');
+  form.querySelectorAll('.right,.wrong').forEach(e=>e.classList.remove('right','wrong'));
+  form.querySelectorAll('input').forEach(r=>r.disabled=false);form.querySelectorAll('.why').forEach(w=>w.hidden=true);
+  $("grade").hidden=false;$("count").innerHTML='0/25<small>contestadas</small>';
+  window.scrollTo({top:0});
+  clearInterval(tick);tick=setInterval(upd,250);upd();
+}
+function upd(){
+  const left=Math.max(0,cur.startedAt+LIMIT-Date.now());
+  const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+  $("clock").innerHTML=`<span class="${left<120000?'fail':''}">${m}:${String(s).padStart(2,'0')}</span><small>tiempo restante</small>`;
+  if(left<=0)grade(true);
+}
+$("grade").onclick=()=>{
+  const n=answered();
+  if(n<Q.length){const first=Q.findIndex((q,i)=>!form.querySelector(`input[name=q${i}]:checked`));
+    $("count").innerHTML=`<span class="fail">Faltan ${Q.length-n}</span><small>contesta todas</small>`;
+    $("q"+first).scrollIntoView({behavior:'smooth',block:'center'});return}
+  grade(false);
+};
+async function grade(timeout){
+  if(form.classList.contains('done'))return;
+  clearInterval(tick);form.classList.add('done');
+  let ok=0,mustMiss=false;
+  Q.forEach((q,i)=>{
+    const c=form.querySelector(`input[name=q${i}]:checked`);const sel=c?+c.value:-1;
+    $(`o${i}_${q[2]}`).classList.add('right');
+    if(sel===q[2])ok++;else{if(sel>=0)$(`o${i}_${sel}`).classList.add('wrong');if(MUST.includes(i))mustMiss=true}
+    const w=$("w"+i);w.textContent=q[3];w.hidden=false;
+    form.querySelectorAll(`input[name=q${i}]`).forEach(r=>r.disabled=true);
+  });
+  const pass=ok>=22&&!mustMiss;
+  cur.finishedAt=Date.now();cur.score=ok;cur.passed=pass;if(timeout)cur.note="se acabó el tiempo";
+  await save();
+  $("bar").hidden=true;
+  const left=MAX-used();
+  const box=$("resultBox");box.hidden=false;
+  box.innerHTML=`<div class="big ${pass?'pass':'fail'}">${ok} de 25. ${pass?'Pasaste':'No pasaste'}</div>
+    <div>${esc(rec.name)}, intento ${cur.n} de 2${timeout?', se acabó el tiempo':''}.</div>
+    <div class="note">${mustMiss?'Fallaste una pregunta de steak o de cierre. ':''}${pass?'Enséñale esta pantalla a Felix.':left>0?'Escucha el manual otra vez. Te queda 1 oportunidad.':'Ya no te quedan oportunidades. Habla con Felix.'}</div>
+    ${!pass&&left>0?'<button type="button" id="again">Volver al inicio</button>':''}`;
+  const again=$("again");if(again)again.onclick=()=>{$("quizView").hidden=true;$("startView").hidden=false;render();window.scrollTo({top:0})};
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Felix's view
+function showAdmin(){
+  $("admin").hidden=false;
+  db.collection("results").onSnapshot(snap=>{
+    const rows=[];
+    snap.docs.forEach(d=>{const r=d.data()||{};(r.attempts||[]).forEach(a=>rows.push({name:r.name||'Sin nombre',...a}))});
+    rows.sort((a,b)=>b.startedAt-a.startedAt);
+    $("rows").innerHTML=rows.length?rows.map(a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.n)}</td><td>${a.finishedAt?esc(a.score)+'/25':'en curso'}</td><td class="${a.passed?'pass':'fail'}">${a.finishedAt?(a.passed?'Pasó':'No pasó')+(a.note?' ('+esc(a.note)+')':''):''}</td><td>${new Date(a.startedAt).toLocaleString('es-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</td></tr>`).join(''):'<tr><td colspan="5" class="note">Nadie ha tomado el examen todavía.</td></tr>';
+  },()=>{});
+}
+load();
+</script>
+
+</body></html>
